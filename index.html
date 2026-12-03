@@ -231,7 +231,7 @@ function onWin(){
   stage.style.setProperty("--glow", col);
   stage.classList.add("shake","win");
   tg && tg.HapticFeedback && tg.HapticFeedback.notificationOccurred("success");
-  confetti(col); sWin();
+  confetti(col); sWin(); notify();
   setTimeout(openModal, 1100);
   spinBtn.disabled = false; spinBtn.textContent = "Забрать 5 дней";
   spinBtn.onclick = openModal; busy = false;
@@ -239,17 +239,20 @@ function onWin(){
 
 // ---------- окно приза ----------
 const ov = document.getElementById("ov");
-let sent = false;
-function openModal(){ ov.classList.add("on"); }
-function sendToChat(){
-  if (sent) return; sent = true;
-  try { tg && tg.sendData("won5"); } catch(e){}   // бот пришлёт сообщение с КЛИК в чат
+const apiParam = new URLSearchParams(location.search).get("api");
+const API = apiParam && /^https:\/\/[a-z0-9-]+\.up\.railway\.app$/.test(apiParam) ? apiParam : null;
+let notified = false;
+function notify(){   // бот пришлёт в чат сообщение с КЛИК
+  if (notified || !API || !tg || !tg.initData) return; notified = true;
+  try {
+    fetch(API + "/won", {method:"POST", headers:{"Content-Type":"text/plain"},
+      body: JSON.stringify({initData: tg.initData})}).catch(() => {});
+  } catch(e){}
 }
 document.getElementById("click").onclick = () => {
   if (tg) tg.openTelegramLink(REF); else window.open(REF, "_blank");
-  setTimeout(sendToChat, 700);
 };
-document.getElementById("close").onclick = () => { ov.classList.remove("on"); sendToChat(); };
+document.getElementById("close").onclick = () => ov.classList.remove("on");
 
 spinBtn.onclick = spin;
 
