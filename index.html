@@ -239,6 +239,8 @@ function onWin(){
 
 // ---------- окно приза ----------
 const ov = document.getElementById("ov");
+function openModal(){ ov.classList.add("on"); }
+
 const apiParam = new URLSearchParams(location.search).get("api");
 const API = apiParam && /^https:\/\/[a-z0-9-]+\.up\.railway\.app$/.test(apiParam) ? apiParam : null;
 let notified = false;
