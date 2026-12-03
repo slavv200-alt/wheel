@@ -204,24 +204,22 @@ let busy = false;
 function spin(){
   if (busy) return; busy = true; spinBtn.disabled = true;
   audio(); sStart();
-  // два сценария-обманки: 1 — почти докатилось до 999, -1 — с 30 чуть переползло на 5
+  // один плавный бросок. Два исхода, оба на 5:
+  //  1 — не докатилось до 999 (остановилось у края 5 со стороны 999)
+  // -1 — перекатилось с 30 на 5 (остановилось у края 5 со стороны 30)
   const bait = Math.random() < .5 ? 1 : -1;
-  const base = TAU*7 + (TAU - (WIN + .5)*SEG);
-  const final = base + (bait > 0 ? .45 : -.43)*SEG;
-  const mid = final - (bait > 0 ? .22 : .32)*SEG;   // где колесо «замирает» перед подползанием
-  const wind = -.22, W = 520, D1 = 5600, P = 450, D2 = 1700;
+  const final = TAU*7 + (TAU - (WIN + .5)*SEG) + bait*.46*SEG;
+  const wind = -.22, W = 520, D = 6600;
   const t0 = performance.now();
   let last = idxAt(0);
   (function frame(now){
     const t = now - t0;
     if (t < W) { const k = t/W; rot = wind * (1 - Math.pow(1-k,2)); }
-    else if (t < W + D1) rot = wind + (mid - wind) * ease((t-W)/D1);
-    else if (t < W + D1 + P) rot = mid;
-    else { const k = Math.min((t-W-D1-P)/D2, 1); rot = mid + (final - mid) * (1 - Math.cos(Math.PI*k))/2; }
+    else { const k = Math.min((t-W)/D, 1); rot = wind + (final - wind) * ease(k); }
     const i = idxAt(rot);
     if (i !== last){ last = i; tick(); }
     glow = i; draw();
-    if (t < W + D1 + P + D2) return requestAnimationFrame(frame);
+    if (t < W + D) return requestAnimationFrame(frame);
     rot = final; glow = WIN; draw();
     onWin();
   })(t0);
