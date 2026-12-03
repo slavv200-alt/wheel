@@ -89,8 +89,8 @@ const PRIZES = [
   {d:"3", c:"#3ddc84", n:"Необычный"},
   {d:"999", c:"#ff3d6e", n:"Мифический"},
   {d:"5", c:"#3d9bff", n:"Редкий"},
-  {d:"15", c:"#b44dff", n:"Эпический"},
-  {d:"30", c:"#ffb020", n:"Легендарный"}
+  {d:"30", c:"#ffb020", n:"Легендарный"},
+  {d:"15", c:"#b44dff", n:"Эпический"}
 ];
 const WIN = 3;                       // индекс сектора "5" — всегда выпадает он
 const N = PRIZES.length, SEG = Math.PI*2/N, TAU = Math.PI*2;
@@ -204,18 +204,24 @@ let busy = false;
 function spin(){
   if (busy) return; busy = true; spinBtn.disabled = true;
   audio(); sStart();
-  const wind = -.22, W = 520, D = 6400;
-  const final = TAU*7 + (TAU - (WIN + .5)*SEG) + SEG*(.2 + Math.random()*.2);
+  // два сценария-обманки: 1 — почти докатилось до 999, -1 — с 30 чуть переползло на 5
+  const bait = Math.random() < .5 ? 1 : -1;
+  const base = TAU*7 + (TAU - (WIN + .5)*SEG);
+  const final = base + (bait > 0 ? .45 : -.43)*SEG;
+  const mid = final - (bait > 0 ? .22 : .32)*SEG;   // где колесо «замирает» перед подползанием
+  const wind = -.22, W = 520, D1 = 5600, P = 450, D2 = 1700;
   const t0 = performance.now();
   let last = idxAt(0);
   (function frame(now){
     const t = now - t0;
     if (t < W) { const k = t/W; rot = wind * (1 - Math.pow(1-k,2)); }
-    else { const k = Math.min((t-W)/D, 1); rot = wind + (final - wind) * ease(k); }
+    else if (t < W + D1) rot = wind + (mid - wind) * ease((t-W)/D1);
+    else if (t < W + D1 + P) rot = mid;
+    else { const k = Math.min((t-W-D1-P)/D2, 1); rot = mid + (final - mid) * (1 - Math.cos(Math.PI*k))/2; }
     const i = idxAt(rot);
     if (i !== last){ last = i; tick(); }
     glow = i; draw();
-    if (t < W + D) return requestAnimationFrame(frame);
+    if (t < W + D1 + P + D2) return requestAnimationFrame(frame);
     rot = final; glow = WIN; draw();
     onWin();
   })(t0);
