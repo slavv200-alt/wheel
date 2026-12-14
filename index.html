@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <title>Колесо удачи</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
@@ -58,6 +58,7 @@ button{font:inherit;cursor:pointer;border:0}
 .halo{border:2px solid #6cc4ff!important;box-shadow:0 0 26px #3d9bff66,inset 0 0 22px #3d9bff33}
 .stage::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;z-index:1;background:radial-gradient(circle at 30% 18%,#ffffff33,#ffffff00 46%)}
 .hub{box-shadow:0 0 0 3px #a8dcff,0 0 28px #5fb4ff88!important}
+html,body{touch-action:manipulation}
 </style>
 </head>
 <body>
@@ -229,7 +230,7 @@ const ease = t => 1 - Math.pow(1 - t, 3.3);
 let busy = false;
 
 function spin(){
-  if (busy) return; busy = true; spinBtn.disabled = true;
+  if (busy) return; busy = true; spinBtn.disabled = true; lockBack(true);
   audio(); sStart();
   // один плавный бросок. Два исхода, оба на 5:
   //  1 — не докатилось до 999 (остановилось у края 5 со стороны 999)
@@ -261,7 +262,7 @@ function onWin(){
   confetti(col); sWin(); setModal("pending"); decide().then(setModal);
   setTimeout(openModal, 1100);
   spinBtn.disabled = false; spinBtn.textContent = "Забрать 5 дней";
-  spinBtn.onclick = openModal; busy = false;
+  spinBtn.onclick = openModal; busy = false; lockBack(false);
 }
 
 // ---------- окно приза ----------
@@ -303,6 +304,9 @@ if (done){
 }
 const bk=document.getElementById("back"),MENU="menu.html"+location.search;bk.href=MENU;
 if(tg&&tg.BackButton){tg.BackButton.show();tg.BackButton.onClick(()=>{location.href=MENU})}
+function lockBack(on){bk.style.display=on?"none":"";if(tg&&tg.BackButton){on?tg.BackButton.hide():tg.BackButton.show()}}
+["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,e=>e.preventDefault()));
+document.addEventListener("touchmove",e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
 </script>
 </body>
 </html>
