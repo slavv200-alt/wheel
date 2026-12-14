@@ -51,9 +51,17 @@ button{font:inherit;cursor:pointer;border:0}
 @keyframes beat{50%{transform:scale(1.03)}}
 #close{margin-top:10px;background:none;color:var(--mut);font-size:14px;padding:10px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+#back{position:fixed;top:calc(env(safe-area-inset-top) + 12px);left:12px;z-index:6;padding:8px 14px;border-radius:999px;background:#ffffff14;color:#dfe6f2;font:500 14px Inter,system-ui,sans-serif;text-decoration:none}
+#spin,#click,#get,#alt{background:linear-gradient(180deg,#6cc4ff,#1b6dff 58%,#1457c4)!important;border:1px solid #a8dcff!important;box-shadow:inset 0 2px 0 #ffffff80,0 6px 22px #1b6dff77!important;animation:none!important}
+.card,.cd{background:linear-gradient(180deg,#10284a,#0a1220)!important;border:1px solid #6cc4ff99!important;box-shadow:0 0 50px #3d9bff55,inset 0 1px 0 #ffffff33!important}
+.big{color:#eaf7ff!important;text-shadow:0 0 26px #5fb4ff!important}
+.halo{border:2px solid #6cc4ff!important;box-shadow:0 0 26px #3d9bff66,inset 0 0 22px #3d9bff33}
+.stage::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;z-index:1;background:radial-gradient(circle at 30% 18%,#ffffff33,#ffffff00 46%)}
+.hub{box-shadow:0 0 0 3px #a8dcff,0 0 28px #5fb4ff88!important}
 </style>
 </head>
 <body>
+<a id="back" href="menu.html">‹ Меню</a>
 <button id="snd" aria-label="Звук">🔊</button>
 
 <div class="stage" id="stage">
@@ -293,6 +301,8 @@ if (done){
   { const cm = claimedMode(); setModal(!cm || cm === MODE); }
   spinBtn.textContent = "Забрать 5 дней"; spinBtn.onclick = openModal;
 }
+const bk=document.getElementById("back"),MENU="menu.html"+location.search;bk.href=MENU;
+if(tg&&tg.BackButton){tg.BackButton.show();tg.BackButton.onClick(()=>{location.href=MENU})}
 </script>
 </body>
 </html>

@@ -1,0 +1,100 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>Мешок</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#000;color:#f2f2f2;font-family:Inter,system-ui,sans-serif;overflow:hidden}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+body::before{content:"";position:fixed;inset:0;background:radial-gradient(circle at 50% 60%,#1a0d12,#000 65%);z-index:-1}
+#st{position:relative;touch-action:none}
+.g{position:absolute;left:0;top:0;width:var(--g);height:var(--g);opacity:0;z-index:2;transition:transform .8s cubic-bezier(.2,.8,.2,1),opacity .5s}
+.n{position:absolute;inset:0;border-radius:12px;background:#0a0a0a;border:2px solid var(--k);box-shadow:0 0 14px var(--k);color:var(--k);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.n b{font-size:calc(var(--g)*.38);line-height:1}.n small{font-size:calc(var(--g)*.17);color:#9aa0aa}
+.w{position:absolute;inset:0;border-radius:12px;opacity:0;transition:opacity .6s,transform .6s;background:linear-gradient(var(--r),var(--r)) center/16% 100% no-repeat,linear-gradient(var(--r),var(--r)) center/100% 16% no-repeat,var(--a)}
+.w::after{content:"";position:absolute;left:50%;top:-7%;width:36%;height:24%;margin-left:-18%;border-radius:50% 50% 40% 40%;background:var(--r)}
+.g.sel{z-index:4}.g.sel .n{box-shadow:0 0 34px var(--k);background:#12151c}
+#bag{position:absolute;z-index:3;transform-origin:50% 100%;touch-action:none}
+#bag svg{width:100%;height:100%;display:block;filter:drop-shadow(0 0 16px #e6394655)}
+#bag img{position:absolute;left:33%;top:46%;width:34%;border-radius:50%;border:2px solid #f4f6fa}
+.sh{animation:sh 1.9s ease-in-out}@keyframes sh{0%,100%{transform:rotate(0)}12%{transform:rotate(-9deg)}27%{transform:rotate(8deg)}42%{transform:rotate(-7deg)}57%{transform:rotate(6deg)}72%{transform:rotate(-3deg)}}
+.sq{animation:sq .35s}@keyframes sq{50%{transform:scale(1.08,.93)}}
+#bag.glow svg{animation:bg 1.6s ease-in-out infinite}@keyframes bg{50%{filter:drop-shadow(0 0 30px #ff6b78)}}
+#hint{position:absolute;left:0;right:0;text-align:center;font-weight:600;color:#ffd0d4;text-shadow:0 0 14px #e63946;opacity:0;transition:opacity .6s;pointer-events:none;z-index:5;animation:up 1.4s ease-in-out infinite}
+@keyframes up{50%{transform:translateY(-8px)}}
+.note{margin:0;color:#a3a8b2;font-size:15px;text-align:center;max-width:320px}
+#alt,#get{display:none;padding:14px 28px;border:0;border-radius:14px;font:600 16px inherit;color:#fff;background:#1b6dff}
+.ov{position:fixed;inset:0;background:#000b;backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s;z-index:10}
+.ov.on{opacity:1;pointer-events:auto}
+.cd{width:100%;max-width:420px;margin:12px;padding:26px 22px 20px;border-radius:24px;background:#0b0e13;border:1px solid #3d9bff55;box-shadow:0 0 50px #3d9bff33;text-align:center}
+.big{font-size:56px;font-weight:700;margin:10px 0 2px;text-shadow:0 0 30px #3d9bffaa}.sub{color:#7d8087;margin:0 0 18px}
+#click{width:100%;padding:16px;border:0;border-radius:14px;font:700 20px inherit;letter-spacing:2px;color:#fff;background:#1b6dff;box-shadow:0 0 24px #1b6dff77}
+#close{margin-top:8px;background:none;border:0;color:#7d8087;font:14px inherit;padding:10px}
+#back{position:fixed;top:calc(env(safe-area-inset-top) + 12px);left:12px;z-index:6;padding:8px 14px;border-radius:999px;background:#ffffff14;color:#dfe6f2;font:500 14px Inter,system-ui,sans-serif;text-decoration:none}
+#spin,#click,#get,#alt{background:linear-gradient(180deg,#6cc4ff,#1b6dff 58%,#1457c4)!important;border:1px solid #a8dcff!important;box-shadow:inset 0 2px 0 #ffffff80,0 6px 22px #1b6dff77!important;animation:none!important}
+.card,.cd{background:linear-gradient(180deg,#10284a,#0a1220)!important;border:1px solid #6cc4ff99!important;box-shadow:0 0 50px #3d9bff55,inset 0 1px 0 #ffffff33!important}
+.big{color:#eaf7ff!important;text-shadow:0 0 26px #5fb4ff!important}
+.n{background:linear-gradient(160deg,#17375c,#0a1220 78%);color:#fff}.n b{text-shadow:0 0 14px var(--k)}
+.n::after,.w::before{content:"";position:absolute;inset:0;border-radius:12px;background:linear-gradient(125deg,#ffffff55 0,#ffffff00 40%);pointer-events:none}
+.w{box-shadow:inset 0 2px 0 #ffffff66}
+</style></head><body>
+<a id="back" href="menu.html">‹ Меню</a>
+<div id="st"><div id="hint">Потяни подарок вверх ↑</div>
+<div id="bag"><svg viewBox="0 0 200 230"><defs><linearGradient id="rb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e63946"/><stop offset="1" stop-color="#8d1020"/></linearGradient></defs>
+<path d="M45 62C5 130 15 200 60 218Q100 228 140 218C185 200 195 130 155 62Z" fill="url(#rb)"/><ellipse cx="100" cy="62" rx="58" ry="14" fill="#3a0a10"/><rect x="38" y="46" width="124" height="26" rx="13" fill="#f4f6fa"/><path d="M52 92C28 140 30 186 52 206" stroke="#ffffff55" stroke-width="7" fill="none" stroke-linecap="round"/><g transform="translate(100 150)" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"><polygon points="0,-34 22,-10 14,26 -14,26 -22,-10" fill="#7fd0ff"/><polygon points="0,-34 22,-10 0,0" fill="#e0f5ff"/><polygon points="0,-34 -22,-10 0,0" fill="#a5e0ff"/><polygon points="0,0 22,-10 14,26" fill="#3d9bff"/><polygon points="0,0 -22,-10 -14,26" fill="#5cb4ff"/><polygon points="-14,26 14,26 0,0" fill="#2a7fe0"/></g></svg></div></div>
+<p class="note">Достань подарок из мешка и получи пробные дни FixVPN</p>
+<button id="alt">Достать подарок</button><button id="get">Забрать 5 дней</button>
+<div class="ov" id="ov"><div class="cd"><div class="big" id="mbig">5 дней</div><p class="sub" id="msub">пробного VPN</p><p id="mtxt">Забрать свои пробные дни можно тут:</p><button id="click">КЛИК</button><button id="close">Закрыть</button></div></div>
+<script>
+const tg=window.Telegram&&Telegram.WebApp;if(tg){tg.ready();tg.expand();tg.disableVerticalSwipes&&tg.disableVerticalSwipes()}
+const REF="https://t.me/fixvpn_bot?start=8NMIUq_A",VALS=[1,3,5,10,15,30,60,999],GI=2,N=8,MODE="bag";
+const ap=new URLSearchParams(location.search).get("api"),API=ap&&/^https:\/\/[a-z0-9-]+\.up\.railway\.app$/.test(ap)?ap:null;
+const col=v=>v>=999?"#ff3d9e":v>=60?"#ff6b6b":v>=30?"#22d3ee":v>=15?"#b44dff":v>=10?"#a3e635":v>=5?"#3d9bff":v>=3?"#3ddc84":"#8a8f98";
+let AC=null;function blip(f,d,v){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+const hap=k=>tg&&tg.HapticFeedback&&tg.HapticFeedback.notificationOccurred(k),imp=()=>tg&&tg.HapticFeedback&&tg.HapticFeedback.impactOccurred("light");
+const S=Math.min(innerWidth,innerHeight*.66,470),H=S*1.18,g=S*.19,bw=S*.5,bh=bw*1.15,bt=H-bh-4,mouthY=bt+bh*.27,PULL=S*.3;
+const st=document.getElementById("st"),bag=document.getElementById("bag"),hint=document.getElementById("hint");
+st.style.cssText=`width:${S}px;height:${H}px;--g:${g}px`;bag.style.cssText=`width:${bw}px;height:${bh}px;left:${S/2-bw/2}px;top:${bt}px`;hint.style.top=bt-S*.1+"px";hint.style.fontSize=S*.045+"px";
+const P=(x,y,s=1)=>`translate(${x-g/2}px,${y-g/2}px) scale(${s})`;
+const grid=i=>P(S/2+(i%4-1.5)*g*1.2,g*.75+Math.floor(i/4)*g*1.22),inBag=()=>P(S/2,mouthY+g*.15,.3);
+const WR=[["#c8202f","#f4f6fa"],["#1f8a4c","#e63946"],["#2a6fdb","#e8eef7"],["#aab4c4","#c8202f"],["#eef2f8","#2a6fdb"],["#1aa6a6","#f4f6fa"]];
+const gifts=[],sl=ms=>new Promise(r=>setTimeout(r,ms));
+for(let i=0;i<N;i++){const e=document.createElement("div"),[a,r]=WR[Math.floor(Math.random()*WR.length)];e.className="g";e.style.cssText=`transform:${grid(i)};--k:${col(VALS[i])};--a:${a};--r:${r}`;
+e.innerHTML=`<div class="n"><b>${VALS[i]}</b><small>дн.</small></div><div class="w"></div>`;st.appendChild(e);gifts.push(e)}
+const wr=i=>gifts[i].querySelector(".w"),gf=gifts[GI];let state="intro";
+const altB=document.getElementById("alt"),getB=document.getElementById("get");
+async function intro(){
+ gifts.forEach((e,i)=>{e.style.transitionDelay=i*90+"ms";e.style.opacity=1});blip(520,.4,.04);await sl(3200);
+ gifts.forEach((e,i)=>{wr(i).style.transitionDelay=i*110+"ms";wr(i).style.opacity=1;setTimeout(()=>blip(500+i*30,.1,.04),i*110)});await sl(1900);
+ for(let i=0;i<N;i++){const e=gifts[i];e.style.transitionDelay="0ms";e.style.transform=inBag();e.style.opacity=0;setTimeout(()=>{bag.classList.remove("sq");void bag.offsetWidth;bag.classList.add("sq");imp();blip(300,.15,.05)},450);await sl(330)}
+ await sl(500);bag.classList.add("sh");for(let k=0;k<7;k++)setTimeout(()=>{imp();blip(180+k*20,.12,.05)},k*260);await sl(2100);bag.classList.remove("sh");
+ bag.classList.add("glow");hint.style.opacity=1;state="pull";gf.style.zIndex=1;setTimeout(()=>{if(state==="pull")altB.style.display="block"},5000)}
+function setPull(d){gf.style.transform=P(S/2,mouthY-d,.55+d/PULL*.55);gf.style.opacity=1}
+function back(){gf.style.transition="transform .4s,opacity .4s";gf.style.transform=inBag();gf.style.opacity=0}
+let sy=null;
+bag.addEventListener("pointerdown",e=>{if(state!=="pull")return;sy=e.clientY;try{bag.setPointerCapture(e.pointerId)}catch(x){}gf.style.transition="none";hint.style.opacity=0});
+bag.addEventListener("pointermove",e=>{if(sy===null)return;const d=Math.max(0,sy-e.clientY);setPull(Math.min(d,PULL));if(d>=PULL){sy=null;finish()}});
+bag.addEventListener("pointerup",()=>{if(sy===null)return;sy=null;back();hint.style.opacity=1});
+altB.onclick=async()=>{if(state!=="pull")return;gf.style.transition="transform .6s,opacity .3s";setPull(PULL);await sl(600);finish()};
+function reveal(instant){
+ gifts.forEach((e,i)=>{e.style.transition=instant?"none":"";e.style.transitionDelay=instant?"0ms":(i===GI?0:200+i*80)+"ms";wr(i).style.opacity=0;e.style.opacity=1;e.style.transform=i===GI?grid(i).replace("scale(1)","scale(1.15)"):grid(i)});
+ gf.classList.add("sel");bag.classList.remove("glow");bag.style.opacity=.35;hint.style.opacity=0;altB.style.display="none"}
+async function finish(){
+ if(state!=="pull")return;state="done";hap("success");blip(880,.5,.06);setModal("pending");const dp=decide();
+ try{localStorage.setItem("bag_done","1")}catch(e){}
+ gf.style.transition="transform .5s,opacity .3s";gf.style.zIndex=4;gf.style.transform=P(S/2,g*.75+g*.6,1.3);wr(GI).style.opacity=0;await sl(900);
+ reveal();await sl(2300);open();setModal(await dp)}
+function claimedMode(){try{return localStorage.getItem("trial_claimed")||(localStorage.getItem("wheel_done2")==="1"?"wheel":null)}catch(e){return null}}
+function setModal(s){const $=i=>document.getElementById(i),big=$("mbig");$("click").style.display=s===true?"block":"none";big.style.fontSize=s===false?"32px":"";big.textContent=s===false?"Уже получено":"5 дней";$("msub").textContent=s===true?"пробного VPN":"";$("mtxt").textContent=s===true?"Забрать свои пробные дни можно тут:":s===false?"Ты уже забрал свои пробные дни в другом режиме. Повторно получить их нельзя.":"Проверяем…"}
+async function decide(){const cm=claimedMode();if(cm&&cm!==MODE)return false;let first=true;
+ if(API&&tg&&tg.initData){try{const r=await Promise.race([fetch(API+"/won",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({initData:tg.initData,mode:MODE})}).then(x=>x.json()),new Promise(z=>setTimeout(()=>z(null),4000))]);if(r&&r.first===false)first=false}catch(e){}}
+ if(first)try{localStorage.setItem("trial_claimed",MODE)}catch(e){}
+ return first}
+const ov=document.getElementById("ov"),open=()=>ov.classList.add("on");
+document.getElementById("click").onclick=()=>tg?tg.openTelegramLink(REF):window.open(REF,"_blank");
+document.getElementById("close").onclick=()=>ov.classList.remove("on");
+getB.onclick=open;
+if(location.search.includes("reset"))try{localStorage.removeItem("bag_done")}catch(e){}
+let done=false;try{done=localStorage.getItem("bag_done")==="1"}catch(e){}
+if(done){state="done";{const cm=claimedMode();setModal(!cm||cm===MODE)}reveal(true);getB.style.display="block"}else intro();
+const bk=document.getElementById("back"),MENU="menu.html"+location.search;bk.href=MENU;
+if(tg&&tg.BackButton){tg.BackButton.show();tg.BackButton.onClick(()=>{location.href=MENU})}
+</script></body></html>
