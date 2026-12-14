@@ -70,10 +70,9 @@ button{font:inherit;cursor:pointer;border:0}
 
 <div class="ov" id="ov">
   <div class="card">
-    <span class="badge">Редкий приз</span>
-    <div class="big">5 дней</div>
-    <p class="sub">пробного VPN</p>
-    <p class="txt">Забрать свои пробные дни можно тут:</p>
+    <div class="big" id="mbig">5 дней</div>
+    <p class="sub" id="msub">пробного VPN</p>
+    <p class="txt" id="mtxt">Забрать свои пробные дни можно тут:</p>
     <button id="click">КЛИК</button>
     <button id="close">Закрыть</button>
   </div>
@@ -251,7 +250,7 @@ function onWin(){
   stage.style.setProperty("--glow", col);
   stage.classList.add("shake","win");
   tg && tg.HapticFeedback && tg.HapticFeedback.notificationOccurred("success");
-  confetti(col); sWin(); notify();
+  confetti(col); sWin(); setModal("pending"); decide().then(setModal);
   setTimeout(openModal, 1100);
   spinBtn.disabled = false; spinBtn.textContent = "Забрать 5 дней";
   spinBtn.onclick = openModal; busy = false;
@@ -263,14 +262,21 @@ function openModal(){ ov.classList.add("on"); }
 
 const apiParam = new URLSearchParams(location.search).get("api");
 const API = apiParam && /^https:\/\/[a-z0-9-]+\.up\.railway\.app$/.test(apiParam) ? apiParam : null;
-let notified = false;
-function notify(){   // бот пришлёт в чат сообщение с КЛИК
-  if (notified || !API || !tg || !tg.initData) return; notified = true;
-  try {
-    fetch(API + "/won", {method:"POST", headers:{"Content-Type":"text/plain"},
-      body: JSON.stringify({initData: tg.initData})}).catch(() => {});
-  } catch(e){}
-}
+const MODE="wheel";
+function claimedMode(){try{return localStorage.getItem("trial_claimed")||(localStorage.getItem("wheel_done2")==="1"?"wheel":null)}catch(e){return null}}
+function setModal(s){ // true — можно забрать, false — уже забрали в другом режиме, "pending" — проверяем
+ const $=i=>document.getElementById(i),big=$("mbig");
+ $("click").style.display=s===true?"block":"none";
+ big.style.fontSize=s===false?"32px":"";
+ big.textContent=s===false?"Уже получено":"5 дней";
+ $("msub").textContent=s===true?"пробного VPN":"";
+ $("mtxt").textContent=s===true?"Забрать свои пробные дни можно тут:":s===false?"Ты уже забрал свои пробные дни в другом режиме. Повторно получить их нельзя.":"Проверяем…"}
+async function decide(){
+ const cm=claimedMode();if(cm&&cm!==MODE)return false;
+ let first=true;
+ if(API&&tg&&tg.initData){try{const r=await Promise.race([fetch(API+"/won",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({initData:tg.initData,mode:MODE})}).then(x=>x.json()),new Promise(z=>setTimeout(()=>z(null),4000))]);if(r&&r.first===false)first=false}catch(e){}}
+ if(first)try{localStorage.setItem("trial_claimed",MODE)}catch(e){}
+ return first}
 document.getElementById("click").onclick = () => {
   if (tg) tg.openTelegramLink(REF); else window.open(REF, "_blank");
 };
@@ -284,6 +290,7 @@ let done = false; try { done = localStorage.getItem("wheel_done2") === "1"; } ca
 fit();
 if (done){
   rot = TAU - (WIN + .5)*SEG; glow = WIN; draw();
+  { const cm = claimedMode(); setModal(!cm || cm === MODE); }
   spinBtn.textContent = "Забрать 5 дней"; spinBtn.onclick = openModal;
 }
 </script>
