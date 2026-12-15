@@ -87,22 +87,23 @@ function reveal(vals,sel,instant){
  cards[sel].classList.add("sel");mid.classList.remove("on")}
 async function pick(i){
  if(state!=="pick")return;state="done";setModal("pending");const dp=decide();run=false;hap("success");blip(880,.5,.06);
- const rest=VALS.filter(v=>v!==5).sort(()=>Math.random()-.5);let k=0;const vals=VALS.map((_,j)=>j===i?5:rest[k++]);
- try{localStorage.setItem("cards_done",JSON.stringify({vals,i}))}catch(e){}
- cards[i].querySelector(".fr").style.setProperty("--k","#3d9bff");front(cards[i],5);cards[i].classList.add("fl");await sl(900);
- reveal(vals,i);await sl(1800);open();lockBack(false);setModal(await dp)}
+ const V=otherMode()?[30,60,999][Math.floor(Math.random()*3)]:5;const rest=VALS.filter(v=>v!==V).sort(()=>Math.random()-.5);let k=0;const vals=VALS.map((_,j)=>j===i?V:rest[k++]);
+ try{localStorage.setItem("cards_done",JSON.stringify({vals,i,v:V}))}catch(e){}
+ cards[i].querySelector(".fr").style.setProperty("--k",col(V));front(cards[i],V);cards[i].classList.add("fl");await sl(900);
+ reveal(vals,i);await sl(1800);open();lockBack(false);setModal(await dp,V)}
 const ov=document.getElementById("ov"),open=()=>ov.classList.add("on");
 const MODE="cards";
 function claimedMode(){try{return localStorage.getItem("trial_claimed")||(localStorage.getItem("wheel_done2")==="1"?"wheel":null)}catch(e){return null}}
-function setModal(s){ // true — можно забрать, false — уже забрали в другом режиме, "pending" — проверяем
- const $=i=>document.getElementById(i),big=$("mbig");
+function setModal(s,v){const $=i=>document.getElementById(i),big=$("mbig"),x=s===false&&v&&v!=5;
  $("click").style.display=s===true?"block":"none";
- big.style.fontSize=s===false?"32px":"";
- big.textContent=s===false?"Уже получено":"5 дней";
- $("msub").textContent=s===true?"пробного VPN":"";
- $("mtxt").textContent=s===true?"Забрать свои пробные дни можно тут:":s===false?"Ты уже забрал свои пробные дни в другом режиме. Повторно получить их нельзя.":"Проверяем…"}
+ big.style.fontSize=s===false?(x?"46px":"32px"):"";
+ big.textContent=s===false?(x?v+" дней":"Уже получено"):"5 дней";
+ $("msub").textContent=s===true?"пробного VPN":x?"но забрать их нельзя":"";
+ $("mtxt").textContent=s===true?"Забрать свои пробные дни можно тут:":s===false?"Один режим — один бонус. Ты уже забрал свои пробные дни в другом режиме, повторно получить их нельзя.":"Проверяем…"}
+let SRV=null;if(API&&tg&&tg.initData){fetch(API+"/mode",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({initData:tg.initData})}).then(r=>r.json()).then(r=>{SRV=r.used||null}).catch(()=>{})}
+function otherMode(){const cm=claimedMode()||SRV;return !!cm&&cm!==MODE}
 async function decide(){
- const cm=claimedMode();if(cm&&cm!==MODE)return false;
+ const cm=claimedMode()||SRV;if(cm&&cm!==MODE)return false;
  let first=true;
  if(API&&tg&&tg.initData){try{const r=await Promise.race([fetch(API+"/won",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({initData:tg.initData,mode:MODE})}).then(x=>x.json()),new Promise(z=>setTimeout(()=>z(null),4000))]);if(r&&r.first===false)first=false}catch(e){}}
  if(first)try{localStorage.setItem("trial_claimed",MODE)}catch(e){}
@@ -112,7 +113,7 @@ document.getElementById("close").onclick=()=>ov.classList.remove("on");
 const g=document.getElementById("get");g.onclick=open;
 if(location.search.includes("reset"))try{localStorage.removeItem("cards_done")}catch(e){}
 let sv=null;try{sv=JSON.parse(localStorage.getItem("cards_done"))}catch(e){}
-if(sv){state="done";{const cm=claimedMode();setModal(!cm||cm===MODE)}mid.style.display="none";cards.forEach(c=>{c.style.transition="none"});reveal(sv.vals,sv.i,true);g.style.display="block"}else intro();
+if(sv){state="done";{const cm=claimedMode();setModal(!cm||cm===MODE,sv.v)}mid.style.display="none";cards.forEach(c=>{c.style.transition="none"});reveal(sv.vals,sv.i,true);g.style.display="block"}else intro();
 const bk=document.getElementById("back"),MENU="menu.html"+location.search;bk.href=MENU;
 if(tg&&tg.BackButton){tg.BackButton.show();tg.BackButton.onClick(()=>{location.href=MENU})}
 function lockBack(on){bk.style.display=on?"none":"";if(tg&&tg.BackButton){on?tg.BackButton.hide():tg.BackButton.show()}}
